@@ -24,7 +24,7 @@
               {
                 "glob": "**/*",
                 "input": "public"
-              },               
+              },
               "src/staticwebapp.config.json"
             ],
             "styles": [
@@ -56,12 +56,28 @@
                   "maximumError": "8kB"
                 }
               ],
-              "outputHashing": "all"
+              "outputHashing": "all",
+              "sourceMap": {
+                "scripts": true,
+                "styles": false,
+                "hidden": true
+              }
             },
             "development": {
               "optimization": false,
               "extractLicenses": false,
               "sourceMap": true
+            },
+            "e2e": {
+              "optimization": false,
+              "extractLicenses": false,
+              "sourceMap": true,
+              "fileReplacements": [
+                {
+                  "replace": "src/environments/environment.ts",
+                  "with": "src/environments/environment.e2e.ts"
+                }
+              ]
             }
           },
           "defaultConfiguration": "production"
@@ -74,6 +90,11 @@
             },
             "development": {
               "buildTarget": "front:build:development"
+            },
+            "e2e": {
+              "buildTarget": "front:build:e2e",
+              "port": 4300,
+              "proxyConfig": "proxy.e2e.json"
             }
           },
           "defaultConfiguration": "development"
@@ -100,6 +121,15 @@
               "src/styles.css"
             ],
             "scripts": []
+          }
+        },
+        "lint": {
+          "builder": "@angular-eslint/builder:lint",
+          "options": {
+            "lintFilePatterns": [
+              "src/**/*.ts",
+              "src/**/*.html"
+            ]
           }
         }
       }
@@ -130,5 +160,10 @@
     "@schematics/angular:resolver": {
       "typeSeparator": "."
     }
+  },
+  "cli": {
+    "schematicCollections": [
+      "angular-eslint"
+    ]
   }
 }
