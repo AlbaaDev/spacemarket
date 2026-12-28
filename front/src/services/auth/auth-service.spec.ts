@@ -30,7 +30,7 @@ describe('AuthService', () => {
       await service.restoreSession();
 
       httpTesting.expectNone(environment.baseUrl + '/users/me');
-      expect(service.isAuthenticated()).toBeFalse();
+      expect(service.isAuthenticated()).toBe(false);
     });
 
     it('keeps the stored user signed in while the session is still valid', async () => {
@@ -41,7 +41,7 @@ describe('AuthService', () => {
       httpTesting.expectOne(environment.baseUrl + '/users/me').flush({ data: { id: 1, email: 'john@work.com' } });
       await restored;
 
-      expect(service.isAuthenticated()).toBeTrue();
+      expect(service.isAuthenticated()).toBe(true);
     });
 
     it('signs the stored user out when the session has expired', async () => {
@@ -52,7 +52,7 @@ describe('AuthService', () => {
       httpTesting.expectOne(environment.baseUrl + '/users/me').flush(null, { status: 401, statusText: 'Unauthorized' });
       await restored;
 
-      expect(service.isAuthenticated()).toBeFalse();
+      expect(service.isAuthenticated()).toBe(false);
       expect(localStorage.getItem('user')).toBeNull();
     });
   });

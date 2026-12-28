@@ -8,12 +8,12 @@ import { sessionExpiredInterceptor } from './session-expired.interceptor';
 describe('sessionExpiredInterceptor', () => {
   let http: HttpClient;
   let httpTesting: HttpTestingController;
-  let router: jasmine.SpyObj<Router>;
+  let router: Pick<Router, 'navigate'>;
   let authService: AuthService;
 
   beforeEach(() => {
     localStorage.setItem('user', JSON.stringify({ id: 1, email: 'john@work.com' }));
-    router = jasmine.createSpyObj<Router>('Router', ['navigate']);
+    router = { navigate: vi.fn() };
     TestBed.configureTestingModule({
       providers: [
         provideHttpClient(withInterceptors([sessionExpiredInterceptor])),
@@ -35,7 +35,7 @@ describe('sessionExpiredInterceptor', () => {
     http.get('/contacts/').subscribe({ error: () => {} });
     httpTesting.expectOne('/contacts/').flush(null, { status: 401, statusText: 'Unauthorized' });
 
-    expect(authService.isAuthenticated()).toBeFalse();
+    expect(authService.isAuthenticated()).toBe(false);
     expect(localStorage.getItem('user')).toBeNull();
     expect(router.navigate).toHaveBeenCalledWith(['/app-login']);
   });
@@ -44,7 +44,7 @@ describe('sessionExpiredInterceptor', () => {
     http.post('/auth/login', {}).subscribe({ error: () => {} });
     httpTesting.expectOne('/auth/login').flush(null, { status: 401, statusText: 'Unauthorized' });
 
-    expect(authService.isAuthenticated()).toBeTrue();
+    expect(authService.isAuthenticated()).toBe(true);
     expect(router.navigate).not.toHaveBeenCalled();
   });
 
@@ -52,7 +52,7 @@ describe('sessionExpiredInterceptor', () => {
     http.get('/contacts/').subscribe({ error: () => {} });
     httpTesting.expectOne('/contacts/').flush(null, { status: 500, statusText: 'Server Error' });
 
-    expect(authService.isAuthenticated()).toBeTrue();
+    expect(authService.isAuthenticated()).toBe(true);
     expect(router.navigate).not.toHaveBeenCalled();
   });
 });
