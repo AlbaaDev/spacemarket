@@ -40,3 +40,4 @@ Run `npm run spotlight` in `front/`, then open http://localhost:8969. Errors fro
 
 - Backend: `mvn test` in `back/` (needs Docker).
 - Frontend: `npm test` in `front/` (needs Chrome, or `CHROME_BIN` pointing to another Chromium browser).
+- Lint: `npm run lint` in `front/`.
