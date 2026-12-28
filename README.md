@@ -40,4 +40,5 @@ Run `npm run spotlight` in `front/`, then open http://localhost:8969. Errors fro
 
 - Backend: `mvn test` in `back/` (needs Docker).
 - Frontend: `npm test` in `front/` (needs Chrome, or `CHROME_BIN` pointing to another Chromium browser).
+- End to end: `npm run e2e` in `front/` (needs Docker, and `npx playwright install chromium` once). Starts its own backend, frontend and database.
 - Lint: `npm run lint` in `front/`.

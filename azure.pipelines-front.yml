@@ -26,6 +26,23 @@ stages:
       displayName: 'Build Angular'
       workingDirectory: front
 
+    # A failing test stops the job before the deploy step.
+    # Chrome is not installed on this agent, so Karma uses Brave (also Chromium-based).
+    - script: npm test -- --watch=false --browsers=ChromeHeadless
+      displayName: 'Test Angular'
+      workingDirectory: front
+      env:
+        CHROME_BIN: '/Applications/Brave Browser.app/Contents/MacOS/Brave Browser'
+
+    # Real front and back on a throwaway PostgreSQL: Docker must be running on the agent.
+    # The agent's default Java is older than the 25 the back needs.
+    - script: npx playwright install chromium && npm run e2e
+      displayName: 'Test end to end'
+      workingDirectory: front
+      env:
+        CI: 'true'
+        JAVA_HOME: '/Library/Java/JavaVirtualMachines/jdk-25.jdk/Contents/Home'
+
     - task: AzureStaticWebApp@0
       displayName: 'Deploy SWA'
       inputs:

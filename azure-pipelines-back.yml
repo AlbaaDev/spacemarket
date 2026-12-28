@@ -24,7 +24,7 @@ stages:
       displayName: 'Maven Package'
       inputs:
         mavenPomFile: 'back/pom.xml'     
-        goals: 'clean package -DskipTests'
+        goals: 'clean package'
         javaHomeOption: 'Path'     
         jdkDirectory: '/Library/Java/JavaVirtualMachines/jdk-25.jdk/Contents/Home'   
 
