@@ -3,7 +3,14 @@ import { appConfig } from './app/app.config';
 import { AppComponent } from './app/app.component';
 import { environment } from './environments/environment';
 
-// Loaded on demand so the Sentry SDK never weighs on the production bundle.
+// The Sentry SDK is loaded on demand so it never weighs on the production bundle.
+// In production the app starts without waiting for it, and still starts if it can't load.
+if (environment.sentryDsn) {
+  import('./app/error-reporting')
+    .then(m => m.startErrorReporting(environment.sentryDsn))
+    .catch(() => undefined);
+}
+
 const errorReporting = environment.production
   ? Promise.resolve()
   : import('./app/spotlight').then(m => m.startSpotlight());

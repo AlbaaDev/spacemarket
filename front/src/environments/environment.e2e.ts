@@ -3,4 +3,5 @@ export const environment = {
     production: true,
     baseUrl: '/api',
     registrationOpen: true,
+    sentryDsn: '',
 }

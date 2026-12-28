@@ -43,6 +43,17 @@ stages:
         CI: 'true'
         JAVA_HOME: '/Library/Java/JavaVirtualMachines/jdk-25.jdk/Contents/Home'
 
+    # Lets Sentry show the original TypeScript lines. The maps are deleted before the deploy, so the
+    # source code is never public. If Sentry is down, the deploy goes on with a warning.
+    - script: |
+        npx sentry sourcemap upload aa-o3e/spacemarket-front dist/front/browser \
+          || echo "##vso[task.logissue type=warning]Source maps were not sent to Sentry."
+        find dist/front/browser -name '*.map' -delete
+      displayName: 'Send source maps to Sentry'
+      workingDirectory: front
+      env:
+        SENTRY_AUTH_TOKEN: $(SENTRY_AUTH_TOKEN)
+
     - task: AzureStaticWebApp@0
       displayName: 'Deploy SWA'
       inputs:
