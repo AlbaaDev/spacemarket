@@ -43,6 +43,6 @@ Errors go to the `spacemarket-front` and `spacemarket-back` projects of the `aa-
 ## Tests
 
 - Backend: `mvn test` in `back/` (needs Docker).
-- Frontend: `npm test` in `front/` (needs Chrome, or `CHROME_BIN` pointing to another Chromium browser).
+- Frontend: `npm test` in `front/` (Vitest, no browser needed).
 - End to end: `npm run e2e` in `front/` (needs Docker, and `npx playwright install chromium` once). Starts its own backend, frontend and database.
 - Lint: `npm run lint` in `front/`.
