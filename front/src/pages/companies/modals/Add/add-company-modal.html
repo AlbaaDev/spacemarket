@@ -20,6 +20,9 @@
               </mat-option>
               }
             </mat-autocomplete>
+            @if (contactControl.get('contact')?.hasError('notPicked')) {
+            <mat-error>Pick a contact from the list, or leave the field empty</mat-error>
+            }
           </mat-form-field>
           <div>
             @if ($index === contacts.length - 1) {

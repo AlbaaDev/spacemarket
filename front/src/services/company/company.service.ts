@@ -1,5 +1,5 @@
 import { HttpClient } from '@angular/common/http';
-import { inject, Injectable, signal } from '@angular/core';
+import { computed, inject, Injectable, signal } from '@angular/core';
 import { FormGroup } from '@angular/forms';
 import { Observable, tap } from 'rxjs';
 import { environment } from '../../environments/environment';
@@ -15,7 +15,13 @@ export class CompanyService {
   private readonly contactService = inject(ContactService);
   private readonly _companies = signal<Company[]>([]);
 
-  readonly companies = this._companies.asReadonly();
+  // A Contact names its Company: reading the links there keeps both pages in step after any edit.
+  readonly companies = computed(() => {
+    const contacts = this.contactService.contacts();
+    if (!this.contactService.loaded()) return this._companies();
+    return this._companies().map(company =>
+      ({ ...company, contacts: contacts.filter(contact => contact.company?.id === company.id) }));
+  });
   canDeleteCompanies = signal<boolean>(false);
   canClearSelection = signal<boolean>(false);
 
@@ -27,6 +33,7 @@ export class CompanyService {
     return this.http.post<ApiResponse<Company>>(environment.baseUrl + '/companies/', companyToAdd, { withCredentials: true }).pipe(
       tap(response => {
         this._companies.update(companies => [...companies, response.data]);
+        this.contactService.setCompanyContacts(response.data);
       })
     );
   }
@@ -38,6 +45,7 @@ export class CompanyService {
         let updatedCompanies = this._companies()[companyIndex] = companyToEdit;
         let filteredCompanies = this._companies().filter((company) => company.id !== companyToEdit.id);
         this._companies.update(companies => [...filteredCompanies, updatedCompanies]);
+        this.contactService.setCompanyContacts(companyToEdit);
         this.canClearSelection.set(true);
       })
     );

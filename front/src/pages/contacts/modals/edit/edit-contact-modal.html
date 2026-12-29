@@ -33,6 +33,9 @@
                 </mat-option>
                 }
             </mat-autocomplete>
+            @if (company?.hasError('notPicked')) {
+            <mat-error>Pick a company from the list, or leave the field empty</mat-error>
+            }
         </mat-form-field>
         <div formArrayName="emails">
             @for (emailControl of emails.controls; track $index) {
@@ -113,5 +116,5 @@
 </mat-dialog-content>
 <mat-dialog-actions>
     <button matButton mat-dialog-close>Cancel</button>
-    <button matButton mat-dialog-close (click)="confirmEditContact()">Confirm</button>
+    <button matButton type="button" (click)="confirmEditContact()">Confirm</button>
 </mat-dialog-actions>

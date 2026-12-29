@@ -15,6 +15,7 @@ import { Company } from "../../../../interfaces/Company";
 import { Contact } from "../../../../interfaces/Contact";
 import { CompanyService } from "../../../../services/company/company.service";
 import { ContactService } from "../../../../services/contact/contact.service";
+import { pickedFromList } from "../../../../utils/picked-from-list.validator";
 
 @Component({
   selector: 'add-company-modal',
@@ -126,7 +127,7 @@ export class AddCompanyModal {
 
   createContactFormGroup(): FormGroup {
     return this.formBuilder.group({
-      contact: [''],
+      contact: ['', pickedFromList],
     });
   }
 

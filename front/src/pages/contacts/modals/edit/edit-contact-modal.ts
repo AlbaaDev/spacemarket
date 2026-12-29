@@ -4,7 +4,7 @@ import { FormArray, FormBuilder, FormGroup, ReactiveFormsModule, Validators } fr
 import { MatButtonModule } from "@angular/material/button";
 import { provideNativeDateAdapter, MatOption } from "@angular/material/core";
 import { MatDatepickerModule } from "@angular/material/datepicker";
-import { MAT_DIALOG_DATA, MatDialogModule } from "@angular/material/dialog";
+import { MAT_DIALOG_DATA, MatDialogModule, MatDialogRef } from "@angular/material/dialog";
 import { MatIcon } from "@angular/material/icon";
 import { MatInputModule } from "@angular/material/input";
 import { ContactService } from "../../../../services/contact/contact.service";
@@ -13,6 +13,7 @@ import { Company } from "../../../../interfaces/Company";
 import { map, merge, Observable, startWith } from "rxjs";
 import { AsyncPipe } from "@angular/common";
 import { CompanyService } from "../../../../services/company/company.service";
+import { pickedFromList } from "../../../../utils/picked-from-list.validator";
 
 @Component({
     selector: 'edit-contact-modal',
@@ -29,6 +30,7 @@ export class EditContactModal implements OnInit {
     private readonly companyService = inject(CompanyService);
     private readonly formBuilder = inject(FormBuilder);
     protected readonly selectedContact = inject(MAT_DIALOG_DATA);
+    private readonly dialogRef = inject<MatDialogRef<EditContactModal>>(MatDialogRef);
     readonly maxDate = new Date();
 
     editContactForm!: FormGroup;
@@ -60,7 +62,7 @@ export class EditContactModal implements OnInit {
                     : [this.createPhoneFormGroup()]
             ),
             // bind the selected company directly; model should include a company or null
-            company: [this.selectedContact.company || ''],
+            company: [this.selectedContact.company || '', pickedFromList],
         });
 
         // create a filter observable for each company control after the form exists
@@ -96,6 +98,10 @@ export class EditContactModal implements OnInit {
 
     get lastName() {
         return this.editContactForm.get('lastName');
+    }
+
+    get company() {
+        return this.editContactForm.get('company');
     }
 
     get city() {
@@ -188,9 +194,17 @@ export class EditContactModal implements OnInit {
 
     confirmEditContact() {
         if (this.editContactForm.invalid) {
+            // The dialog stays open, so its fields can say what is wrong.
+            this.editContactForm.markAllAsTouched();
             return;
         }
-        const formValue = { ...this.editContactForm.value, customValues: customValuesFrom(this.customValues) };
+        this.dialogRef.close();
+        const company: Company | '' = this.editContactForm.value.company;
+        const formValue = {
+            ...this.editContactForm.value,
+            company: company && company.id ? { id: company.id, name: company.name } : null,
+            customValues: customValuesFrom(this.customValues),
+        };
         this.contactService.editContact(formValue).subscribe({
             next: () => {
             },

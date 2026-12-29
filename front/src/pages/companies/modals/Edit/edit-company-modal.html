@@ -26,6 +26,9 @@
               </mat-option>
               }
             </mat-autocomplete>
+            @if (contactControl.get('contact')?.hasError('notPicked')) {
+            <mat-error>Pick a contact from the list, or leave the field empty</mat-error>
+            }
           </mat-form-field>
           <div>
             @if ($index === contacts.length - 1) {
@@ -69,5 +72,5 @@
 </mat-dialog-content>
 <mat-dialog-actions>
   <button matButton mat-dialog-close>Cancel</button>
-  <button matButton mat-dialog-close (click)="confirmEditCompany()">Confirm</button>
+  <button matButton type="button" (click)="confirmEditCompany()">Confirm</button>
 </mat-dialog-actions>
