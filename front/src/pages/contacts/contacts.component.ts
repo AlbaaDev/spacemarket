@@ -30,9 +30,9 @@ import { TableSearchFieldComponent } from '../../components/table-search/table-s
 import { Contact } from '../../interfaces/Contact';
 import { CustomFieldService } from '../../services/custom-field/custom-field.service';
 import { ContactService } from '../../services/contact/contact.service';
-import { DeleteContactModal } from './modals/Delete/delete-contact-modal';
-import { AddContactModal } from './modals/Add/add-contact-modal-component';
-import { EditContactModal } from './modals/Edit/edit-contact-modal';
+import { DeleteContactModal } from './modals/delete/delete-contact-modal';
+import { AddContactModal } from './modals/add/add-contact-modal-component';
+import { EditContactModal } from './modals/edit/edit-contact-modal';
 
 @Component({
   selector: 'app-contact',

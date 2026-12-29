@@ -13,7 +13,7 @@ import { MatSelectModule } from '@angular/material/select';
 import { customValue, formatCustomValue } from '../../../components/columns/table-columns';
 import { ConfirmDialogComponent } from '../../../components/confirm-dialog/confirm-dialog.component';
 import { CustomFieldService } from '../../../services/custom-field/custom-field.service';
-import { EditContactModal } from '../modals/Edit/edit-contact-modal';
+import { EditContactModal } from '../modals/edit/edit-contact-modal';
 import { Contact } from '../../../interfaces/Contact';
 import { Interaction, INTERACTION_TYPES, InteractionType, Step, stepLabel, STEPS } from '../../../interfaces/Interaction';
 import { ContactService } from '../../../services/contact/contact.service';
