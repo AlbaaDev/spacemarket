@@ -171,7 +171,8 @@ export class AddContactModal {
 
   goToPageCompanies() {
     this.dialogRef.close();
-    this.router.navigate(['/companies']);
+    this.router.navigate(['/companies'])
+      .catch((error) => console.error('Error navigating to the companies: ', error));
   }
 
   noCompanyFound(): boolean {

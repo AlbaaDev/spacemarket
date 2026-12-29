@@ -43,7 +43,8 @@ export class LoginComponent {
         this.errorMessage = null;
         this.authService.login(this.loginForm).subscribe({
             next: () => {
-                this.router.navigate(['/app-dashboard']);
+                this.router.navigate(['/app-dashboard'])
+                    .catch((error) => console.error('Error navigating to the dashboard: ', error));
             },
             error: (responseError) => {
                 if (responseError.status === 0) {

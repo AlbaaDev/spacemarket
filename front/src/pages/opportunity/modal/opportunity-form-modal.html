@@ -35,7 +35,7 @@
             </button>
           </mat-chip-row>
         }
-        <input #contactInput placeholder="Search contacts" autocomplete="off"
+        <input #contactInput placeholder="Search contacts" aria-label="Search contacts (optional)" autocomplete="off"
           [matChipInputFor]="contactGrid" [matAutocomplete]="contactSearch"
           (input)="contactQuery.set(contactInput.value)">
       </mat-chip-grid>

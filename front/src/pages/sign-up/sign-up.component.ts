@@ -50,7 +50,8 @@ export class SignUpComponent {
     onSubmit() {
       this.authService.signUp(this.signUpForm).subscribe({
         next: () => {
-          this.router.navigate(['/app-login']);      
+          this.router.navigate(['/app-login'])
+            .catch((error) => console.error('Error navigating to the login page: ', error));
         },
         error: (reponseError) => {
           this.errorMessage = reponseError.error.message;

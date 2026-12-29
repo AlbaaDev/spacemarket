@@ -13,7 +13,7 @@ describe('sessionExpiredInterceptor', () => {
 
   beforeEach(() => {
     localStorage.setItem('user', JSON.stringify({ id: 1, email: 'john@work.com' }));
-    router = { navigate: vi.fn() };
+    router = { navigate: vi.fn().mockResolvedValue(true) };
     TestBed.configureTestingModule({
       providers: [
         provideHttpClient(withInterceptors([sessionExpiredInterceptor])),
@@ -38,6 +38,20 @@ describe('sessionExpiredInterceptor', () => {
     expect(authService.isAuthenticated()).toBe(false);
     expect(localStorage.getItem('user')).toBeNull();
     expect(router.navigate).toHaveBeenCalledWith(['/app-login']);
+  });
+
+  it('logs a failed redirect and still passes the 401 on', async () => {
+    const failure = new Error('navigation failed');
+    vi.mocked(router.navigate).mockRejectedValue(failure);
+    const consoleError = vi.spyOn(console, 'error').mockImplementation(() => {});
+    const onError = vi.fn();
+
+    http.get('/contacts/').subscribe({ error: onError });
+    httpTesting.expectOne('/contacts/').flush(null, { status: 401, statusText: 'Unauthorized' });
+
+    await vi.waitFor(() => expect(consoleError).toHaveBeenCalledWith('Error navigating to the login page: ', failure));
+    expect(onError).toHaveBeenCalledWith(expect.objectContaining({ status: 401 }));
+    consoleError.mockRestore();
   });
 
   it('leaves a wrong password to the login form', () => {

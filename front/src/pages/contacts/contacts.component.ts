@@ -184,7 +184,7 @@ export class ContactsComponent implements AfterViewInit {
     }
     this.router.navigate(['/contact', selectedContact.id], {
       state: { contact: selectedContact }
-    });
+    }).catch((error) => console.error('Error navigating to the contact: ', error));
   }
 
   isArray(value: any): boolean {

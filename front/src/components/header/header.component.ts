@@ -28,7 +28,8 @@ export class HeaderComponent {
   logout() {
     this.authService.logout().subscribe({
       next: () => {
-        this.router.navigate(['/app-login']);
+        this.router.navigate(['/app-login'])
+          .catch((error) => console.error('Error navigating to the login page: ', error));
       },
     });
   }
