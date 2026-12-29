@@ -1,0 +1,79 @@
+name: Front
+
+# A pull request builds and tests. Only main goes online.
+on:
+  push:
+    branches: [main]
+    paths: ['front/**', '.github/workflows/deploy-front.yml']
+  pull_request:
+    branches: [main]
+    paths: ['front/**', '.github/workflows/deploy-front.yml']
+
+permissions:
+  contents: read
+
+concurrency:
+  group: front-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  front:
+    name: Build and test the front, then put it online
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      # The end-to-end test also starts the back.
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: 25
+          cache: maven
+
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 26
+          cache: npm
+          cache-dependency-path: front/package-lock.json
+
+      - run: npm ci --ignore-scripts --no-audit --no-fund
+        working-directory: front
+
+      - run: npm run build
+        working-directory: front
+
+      # A failing test stops the job before the front goes online.
+      - run: npm test -- --watch=false
+        working-directory: front
+
+      # Real front and back on a throwaway PostgreSQL.
+      - name: Test end to end
+        run: |
+          npx --no-install playwright install --with-deps chromium
+          npm run e2e
+        working-directory: front
+
+      # Lets Sentry show the original TypeScript lines. If Sentry is down, the front still goes online.
+      - name: Send the source maps to Sentry
+        if: github.event_name == 'push'
+        run: >
+          npx --no-install sentry sourcemap upload aa-o3e/spacemarket-front dist/front/browser
+          || echo "::warning::Source maps were not sent to Sentry."
+        working-directory: front
+        env:
+          SENTRY_AUTH_TOKEN: ${{ secrets.SENTRY_AUTH_TOKEN }}
+
+      # The source code never goes online.
+      - run: find dist/front/browser -name '*.map' -delete
+        working-directory: front
+
+      - name: Put the front online
+        if: github.event_name == 'push'
+        uses: Azure/static-web-apps-deploy@4d27395796ac319302594769cfe812bd207490b1 # v1
+        with:
+          action: upload
+          app_location: /front/dist/front/browser
+          skip_app_build: true
+          skip_api_build: true
+          azure_static_web_apps_api_token: ${{ secrets.AZURE_STATIC_WEB_APPS_API_TOKEN }}
