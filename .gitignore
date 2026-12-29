@@ -72,3 +72,4 @@ effective-pom-*.log
 # Agent instructions, kept local
 AGENTS.md
 CLAUDE.md
+front/coverage/
