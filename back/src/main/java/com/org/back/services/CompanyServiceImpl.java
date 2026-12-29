@@ -64,6 +64,8 @@ public class CompanyServiceImpl implements CompanyService {
         // TODO : Implement Company Sets to avoid all this ...
         User user = userRepository.findById(userId)
                 .orElseThrow(() -> new EntityNotFoundException("User not found"));
+        // An id sent by the client would make save() overwrite that Company, whoever owns it.
+        company.setId(null);
         company.setUser(user);
         company.setCustomValues(customFieldService.validateValues(userId, CustomFieldTarget.COMPANY, company.getCustomValues()));
         if (company.getContacts() != null) {

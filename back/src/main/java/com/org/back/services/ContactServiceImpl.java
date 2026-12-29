@@ -1,6 +1,8 @@
 package com.org.back.services;
 
 import java.util.List;
+import java.util.Objects;
+import java.util.stream.Stream;
 
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -69,6 +71,10 @@ public class ContactServiceImpl implements ContactService {
         if (contact.getCompany() != null && contact.getCompany().getId() != null) {
             contact.setCompany(findOwnedCompany(userId, contact.getCompany().getId()));
         } 
+        // An id sent by the client would make save() overwrite that row, whoever owns it.
+        contact.setId(null);
+        contact.getEmails().forEach(email -> email.setId(null));
+        contact.getPhones().forEach(phone -> phone.setId(null));
         contact.setUser(user);
         contact.setCustomValues(customFieldService.validateValues(userId, CustomFieldTarget.CONTACT, contact.getCustomValues()));
         // Duplicates are looked for among this user's Contacts only, as updateContact does.
@@ -106,6 +112,7 @@ public class ContactServiceImpl implements ContactService {
     }
 
     @Override
+    @Transactional
     public ContactDto updateContact(Long userId, Contact contactForm) throws ContactAlreadyExistException, EntityNotFoundException {
 
         Contact existingContact = findOwnedContact(userId, contactForm.getId());
@@ -115,6 +122,8 @@ public class ContactServiceImpl implements ContactService {
         }
 
         if (contactForm.getEmails() != null && !contactForm.getEmails().isEmpty()) {
+            requireOwnIds(contactForm.getEmails().stream().map(ContactEmail::getId),
+                    existingContact.getEmails().stream().map(ContactEmail::getId), "Email");
             for (ContactEmail emailForm : contactForm.getEmails()) {
                 if (contactEmailRepository.existsByUserIdAndEmailExcludingContact(
                         userId, emailForm.getEmail(), contactId)) {
@@ -126,6 +135,8 @@ public class ContactServiceImpl implements ContactService {
         }
 
         if (contactForm.getPhones() != null && !contactForm.getPhones().isEmpty()) {
+            requireOwnIds(contactForm.getPhones().stream().map(ContactPhone::getId),
+                    existingContact.getPhones().stream().map(ContactPhone::getId), "Phone");
             for (ContactPhone phoneForm : contactForm.getPhones()) {
                 if (contactPhoneRepository.existsByUserIdAndPhoneExcludingContact(
                         userId, phoneForm.getPhone(), contactId)) {
@@ -153,6 +164,15 @@ public class ContactServiceImpl implements ContactService {
     private Contact findOwnedContact(Long userId, Long contactId) throws EntityNotFoundException {
         return contactRepository.findByIdAndUser_Id(contactId, userId)
                 .orElseThrow(() -> new EntityNotFoundException("Contact not found with id: " + contactId));
+    }
+
+    // Saving an email or phone id of another Contact would move that row to this one.
+    private void requireOwnIds(Stream<Long> sentIds, Stream<Long> ownIds, String name) throws EntityNotFoundException {
+        List<Long> own = ownIds.toList();
+        List<Long> foreign = sentIds.filter(Objects::nonNull).filter(id -> !own.contains(id)).toList();
+        if (!foreign.isEmpty()) {
+            throw new EntityNotFoundException(name + " not found with id: " + foreign.getFirst());
+        }
     }
 
     private Company findOwnedCompany(Long userId, Long companyId) throws EntityNotFoundException {
