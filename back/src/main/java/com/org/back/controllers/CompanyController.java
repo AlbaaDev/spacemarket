@@ -14,11 +14,13 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
+import com.org.back.dto.user.CompanyCreateDto;
 import com.org.back.dto.user.CompanyDto;
+import com.org.back.dto.user.CompanyUpdateDto;
 import com.org.back.exceptions.CompanyAlreadyExistException;
 import com.org.back.exceptions.EntityNotFoundException;
+import com.org.back.mapper.CompanyMapper;
 import com.org.back.models.ApiResponse;
-import com.org.back.models.Company;
 import com.org.back.models.ResponseUtil;
 import com.org.back.models.User;
 import com.org.back.services.CompanyServiceImpl;
@@ -30,27 +32,29 @@ import jakarta.validation.Valid;
 @RequestMapping("/companies")
 public class CompanyController {
     private final CompanyServiceImpl companyService;
+    private final CompanyMapper companyMapper;
 
-    public CompanyController(CompanyServiceImpl companyService) {
+    public CompanyController(CompanyServiceImpl companyService, CompanyMapper companyMapper) {
         this.companyService = companyService;
+        this.companyMapper = companyMapper;
     }
 
     @PostMapping("/")
-    public ResponseEntity<ApiResponse<CompanyDto>> addCompany(@Valid @RequestBody Company company,
+    public ResponseEntity<ApiResponse<CompanyDto>> addCompany(@Valid @RequestBody CompanyCreateDto company,
             HttpServletRequest request, @AuthenticationPrincipal User user) throws CompanyAlreadyExistException, EntityNotFoundException {
         return ResponseEntity
                 .status(HttpStatus.CREATED)
                 .body(ResponseUtil.success(
                         HttpStatus.CREATED.value(),
                         "Company created successfully",
-                        companyService.addCompany(company, user.getId()),
+                        companyService.addCompany(companyMapper.toEntity(company), user.getId()),
                         request.getRequestURI()));
     }
 
     @PatchMapping("/")
-    public ResponseEntity<Void> editCompany(@Valid @RequestBody Company company, @AuthenticationPrincipal User user)
+    public ResponseEntity<Void> editCompany(@Valid @RequestBody CompanyUpdateDto company, @AuthenticationPrincipal User user)
             throws EntityNotFoundException {
-        companyService.updateCompany(user.getId(), company);
+        companyService.updateCompany(user.getId(), companyMapper.toEntity(company));
         return ResponseEntity.noContent().build();
     }
 
