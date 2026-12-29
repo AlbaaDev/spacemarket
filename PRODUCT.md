@@ -22,7 +22,7 @@ Authenticated web app (JWT login, sign-up, password recovery). Primary screens: 
 - Frontend: Angular 20 with Angular Material and Bootstrap 5 (`front/`).
 - Backend: Java 25, Spring Boot 3.5.3, PostgreSQL (`back/`, `back-utils/`).
 - French-language routes and labels are present (e.g. `calendrier`); UI language policy is undecided.
-- Deployment pipelines exist for Azure (`azure-pipelines-back.yml`, `azure.pipelines-front.yml`).
+- GitHub Actions deploys to Azure (`.github/workflows/deploy-back.yml`, `.github/workflows/deploy-front.yml`).
 - Whether the "Space" name is a binding brand metaphor is undecided.
 
 ## Evidence on Hand
