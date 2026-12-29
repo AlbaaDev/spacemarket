@@ -13,6 +13,7 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
+import java.util.List;
 import java.util.Map;
 
 import org.junit.jupiter.api.BeforeEach;
@@ -132,6 +133,21 @@ class CompanyControllerTest {
         ArgumentCaptor<Company> sent = ArgumentCaptor.forClass(Company.class);
         verify(companyService).updateCompany(eq(1L), sent.capture());
         assertNull(sent.getValue().getUser());
+        // Without contacts, the service must be able to tell "unchanged" from "none".
+        assertNull(sent.getValue().getContacts());
+    }
+
+    @Test
+    @DisplayName("An empty list of Contacts is passed on as empty")
+    void editCompany_passes_an_empty_list_on() throws Exception {
+        mockMvc.perform(patch("/companies/").with(csrf()).with(user(mockUser))
+                .contentType(MediaType.APPLICATION_JSON)
+                .content("{\"id\": 7, \"name\": \"Acme\", \"contacts\": []}"))
+                .andExpect(status().isNoContent());
+
+        ArgumentCaptor<Company> sent = ArgumentCaptor.forClass(Company.class);
+        verify(companyService).updateCompany(eq(1L), sent.capture());
+        assertEquals(List.of(), sent.getValue().getContacts());
     }
 
     private void assertForm(Company company) {
@@ -141,7 +157,9 @@ class CompanyControllerTest {
         assertEquals("Suisse", company.getCountry());
         assertEquals("Tech", company.getIndustry());
         assertEquals(Map.of("3", "Gold"), company.getCustomValues());
-        // Contacts are linked from the Contact, never from the Company's form.
-        assertNull(company.getContacts());
+        // Only the id of a Contact is read.
+        assertEquals(1, company.getContacts().size());
+        assertEquals(5L, company.getContacts().getFirst().getId());
+        assertNull(company.getContacts().getFirst().getFirstName());
     }
 }

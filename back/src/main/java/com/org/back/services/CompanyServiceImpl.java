@@ -1,8 +1,7 @@
 package com.org.back.services;
 
-import java.util.ArrayList;
 import java.util.List;
-import java.util.stream.Collectors;
+import java.util.Map;
 
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -55,6 +54,7 @@ public class CompanyServiceImpl implements CompanyService {
     }
 
     @Override
+    @Transactional
     public CompanyDto addCompany(Company company, Long userId)
             throws CompanyAlreadyExistException, EntityNotFoundException {
         if (companyRepository.existsByUser_IdAndName(userId, company.getName())) {
@@ -69,10 +69,7 @@ public class CompanyServiceImpl implements CompanyService {
         company.setUser(user);
         company.setCustomValues(customFieldService.validateValues(userId, CustomFieldTarget.COMPANY, company.getCustomValues()));
         if (company.getContacts() != null) {
-            List<Contact> attachedContacts = new ArrayList<>();
-            for (Contact contact : company.getContacts()) {
-                attachedContacts.add(findOwnedContact(userId, contact.getId()));
-            }
+            List<Contact> attachedContacts = findOwnedContacts(userId, company.getContacts());
             attachedContacts.forEach(contact -> contact.setCompany(company));
             company.setContacts(attachedContacts);
         }
@@ -85,23 +82,22 @@ public class CompanyServiceImpl implements CompanyService {
     @Override
     public void updateCompany(Long userId, Company company) throws EntityNotFoundException {
         Company existingCompany = findOwnedCompany(userId, company.getId());
+        // Both can refuse the request, so they run before anything changes.
+        List<Contact> attachedContacts = company.getContacts() == null ? null
+                : findOwnedContacts(userId, company.getContacts());
+        Map<String, Object> customValues = customFieldService.validateValues(
+                existingCompany.getUser().getId(), CustomFieldTarget.COMPANY, company.getCustomValues());
 
         existingCompany.setName(company.getName());
-        existingCompany.setContacts(company.getContacts());
         existingCompany.setCity(company.getCity());
         existingCompany.setCountry(company.getCountry());
         existingCompany.setAddress(company.getAddress());
         existingCompany.setIndustry(company.getIndustry());
-        existingCompany.setCustomValues(customFieldService.validateValues(
-                existingCompany.getUser().getId(), CustomFieldTarget.COMPANY, company.getCustomValues()));
-        if (company.getContacts() != null) {
-            List<Contact> attachedContacts = company.getContacts().stream()
-                    .map(c -> {
-                        Contact contact = findOwnedContact(userId, c.getId());
-                        contact.setCompany(existingCompany);
-                        return contact;
-                    })
-                    .collect(Collectors.toList());
+        existingCompany.setCustomValues(customValues);
+        // The list sent is the whole list: a Contact left out stays, without a Company.
+        if (attachedContacts != null) {
+            existingCompany.getContacts().forEach(contact -> contact.setCompany(null));
+            attachedContacts.forEach(contact -> contact.setCompany(existingCompany));
             existingCompany.setContacts(attachedContacts);
         }
         companyRepository.save(existingCompany);
@@ -118,6 +114,11 @@ public class CompanyServiceImpl implements CompanyService {
     private Company findOwnedCompany(Long userId, Long companyId) throws EntityNotFoundException {
         return companyRepository.findByIdAndUser_Id(companyId, userId)
                 .orElseThrow(() -> new EntityNotFoundException("Company not found with id: " + companyId));
+    }
+
+    private List<Contact> findOwnedContacts(Long userId, List<Contact> contacts) throws EntityNotFoundException {
+        return contacts.stream().map(Contact::getId).distinct()
+                .map(contactId -> findOwnedContact(userId, contactId)).toList();
     }
 
     private Contact findOwnedContact(Long userId, Long contactId) throws EntityNotFoundException {
