@@ -186,6 +186,6 @@ export class CompaniesComponent implements AfterViewInit {
     }
     this.router.navigate(['/company', selectedCompany.id], {
       state: { company: selectedCompany }
-    });
+    }).catch((error) => console.error('Error navigating to the company: ', error));
   }
 }

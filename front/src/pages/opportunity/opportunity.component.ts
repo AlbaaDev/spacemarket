@@ -114,7 +114,8 @@ export class OpportunityComponent implements OnInit, AfterViewInit {
   }
 
   goToDetailsPage(opportunity: Opportunity) {
-    this.router.navigate(['/opportunity', opportunity.id], { state: { opportunity } });
+    this.router.navigate(['/opportunity', opportunity.id], { state: { opportunity } })
+      .catch((error) => console.error('Error navigating to the opportunity: ', error));
   }
 
   openDeleteDialog() {

@@ -14,7 +14,8 @@ export const sessionExpiredInterceptor: HttpInterceptorFn = (req, next) => {
       // A 401 on the login request itself is a wrong password, which the login form reports.
       if (error instanceof HttpErrorResponse && error.status === 401 && !req.url.endsWith('/auth/login')) {
         authService.endSession();
-        router.navigate(['/app-login']);
+        router.navigate(['/app-login'])
+          .catch((navigationError) => console.error('Error navigating to the login page: ', navigationError));
       }
       return throwError(() => error);
     })
