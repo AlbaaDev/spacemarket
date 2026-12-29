@@ -16,7 +16,7 @@ concurrency:
 
 jobs:
   analyze:
-    name: Analyze back and front
+    name: Test and analyze back and front
     # GitHub gives no login token to pull requests from forks.
     if: github.event_name == 'push' || github.event.pull_request.head.repo.full_name == github.repository
     runs-on: ubuntu-latest
@@ -42,8 +42,16 @@ jobs:
       - run: npm ci --ignore-scripts --no-audit --no-fund
         working-directory: front
 
-      # Sonar needs the compiled classes. The tests themselves run in Azure Pipelines.
-      - run: ./back/mvnw -B -f pom.xml test-compile
+      # A failing test stops the job. The reports tell Sonar which lines the tests run.
+      - name: Test the back
+        run: ./back/mvnw -B -f pom.xml -Pcoverage test
+
+      # The report's paths start at front/, Sonar's at the repository root.
+      - name: Test the front
+        run: |
+          npm test -- --watch=false --coverage --coverage-reporters=lcovonly
+          sed -i 's|^SF:|SF:front/|' coverage/front/lcov.info
+        working-directory: front
 
       - uses: SonarSource/sonarqube-auth-action@b372e2c2930aadfcc4f4399446da1e12772709ad # v1.2.0
 
@@ -53,4 +61,5 @@ jobs:
           -Dsonar.organization=albaadev
           -Dsonar.projectKey=AlbaaDev_spacemarket
           -Dsonar.maven.scanAll=true
+          -Dsonar.javascript.lcov.reportPaths=front/coverage/front/lcov.info
           "-Dsonar.exclusions=**/*.spec.ts,front/e2e/**,**/archetype-resources/**,.agents/**,.claude/**,.codex/**,.cursor/**,.roo/**,.impeccable/**"
