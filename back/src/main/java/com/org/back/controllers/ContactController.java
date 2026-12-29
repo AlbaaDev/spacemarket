@@ -14,12 +14,14 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
+import com.org.back.dto.user.ContactCreateDto;
 import com.org.back.dto.user.ContactDto;
+import com.org.back.dto.user.ContactUpdateDto;
 import com.org.back.exceptions.ContactAlreadyExistException;
 import com.org.back.exceptions.EntityNotFoundException;
 import com.org.back.interfaces.ContactService;
+import com.org.back.mapper.ContactMapper;
 import com.org.back.models.ApiResponse;
-import com.org.back.models.Contact;
 import com.org.back.models.ResponseUtil;
 import com.org.back.models.User;
 
@@ -30,9 +32,11 @@ import jakarta.validation.Valid;
 @RequestMapping("/contacts")
 public class ContactController {
     private final ContactService contactService;
+    private final ContactMapper contactMapper;
 
-    public ContactController(ContactService contactService) {
+    public ContactController(ContactService contactService, ContactMapper contactMapper) {
         this.contactService = contactService;
+        this.contactMapper = contactMapper;
     }
 
     @GetMapping("/{id}")
@@ -48,7 +52,7 @@ public class ContactController {
     }
 
     @PostMapping("/")
-    public ResponseEntity<ApiResponse<ContactDto>> addContact(@Valid @RequestBody Contact contact,
+    public ResponseEntity<ApiResponse<ContactDto>> addContact(@Valid @RequestBody ContactCreateDto contact,
             HttpServletRequest request, @AuthenticationPrincipal User user)
             throws ContactAlreadyExistException, EntityNotFoundException {
         return ResponseEntity
@@ -56,14 +60,14 @@ public class ContactController {
                 .body(ResponseUtil.success(
                         HttpStatus.CREATED.value(),
                         "Contact created successfully",
-                        contactService.addContact(user.getId(), contact),
+                        contactService.addContact(user.getId(), contactMapper.toEntity(contact)),
                         request.getRequestURI()));
     }
 
     @PatchMapping("/")
-    public ResponseEntity<Void> updateContact(@Valid @RequestBody Contact contact, @AuthenticationPrincipal User user)
+    public ResponseEntity<Void> updateContact(@Valid @RequestBody ContactUpdateDto contact, @AuthenticationPrincipal User user)
             throws EntityNotFoundException, ContactAlreadyExistException {
-        contactService.updateContact(user.getId(), contact);
+        contactService.updateContact(user.getId(), contactMapper.toEntity(contact));
         return ResponseEntity.noContent().build();
     }
 

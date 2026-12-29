@@ -22,6 +22,7 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
+import org.springframework.context.annotation.Import;
 import org.springframework.http.MediaType;
 import org.springframework.security.authentication.AuthenticationProvider;
 import org.springframework.security.test.context.support.WithMockUser;
@@ -37,6 +38,10 @@ import com.org.back.dto.user.ContactEmailDto;
 import com.org.back.dto.user.ContactPhoneDto;
 import com.org.back.enums.EmailType;
 import com.org.back.enums.PhoneType;
+import com.org.back.mapper.CompanyMapperImpl;
+import com.org.back.mapper.ContactEmailMapperImpl;
+import com.org.back.mapper.ContactMapperImpl;
+import com.org.back.mapper.ContactPhoneMapperImpl;
 import com.org.back.models.Contact;
 import com.org.back.models.User;
 import com.org.back.repositories.ContactRepository;
@@ -44,6 +49,7 @@ import com.org.back.security.jwt.JwtService;
 import com.org.back.services.ContactServiceImpl;
 
 @WebMvcTest(ContactController.class)
+@Import({ ContactMapperImpl.class, CompanyMapperImpl.class, ContactEmailMapperImpl.class, ContactPhoneMapperImpl.class })
 class ContactControllerTest {
 
     private static User mockUser;
