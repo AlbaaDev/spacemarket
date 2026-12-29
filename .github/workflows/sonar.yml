@@ -8,19 +8,77 @@ on:
 
 permissions:
   contents: read
-  id-token: write # short-lived Sonar login, so no token is stored in the GitHub secrets
 
 concurrency:
   group: sonar-${{ github.ref }}
   cancel-in-progress: true
 
+# GitHub gives no Sonar login to pull requests from forks, so they skip these jobs.
 jobs:
-  analyze:
-    name: Test and analyze back and front
-    # GitHub gives no login token to pull requests from forks.
+  back:
+    name: Back coverage
     if: github.event_name == 'push' || github.event.pull_request.head.repo.full_name == github.repository
     runs-on: ubuntu-latest
     timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: 25
+          cache: maven
+
+      - run: ./back/mvnw -B -f pom.xml -Pcoverage test
+
+      # Sonar reads the compiled classes and the coverage report.
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: sonar-back
+          path: |
+            back/target
+            back-utils/target
+          if-no-files-found: error
+          retention-days: 1
+
+  front:
+    name: Front coverage
+    if: github.event_name == 'push' || github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 26
+          cache: npm
+          cache-dependency-path: front/package-lock.json
+
+      - run: npm ci --ignore-scripts --no-audit --no-fund
+        working-directory: front
+
+      # The report's paths start at front/, Sonar's at the repository root.
+      - run: |
+          npm test -- --watch=false --coverage --coverage-reporters=lcovonly
+          sed -i 's|^SF:|SF:front/|' coverage/front/lcov.info
+        working-directory: front
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: sonar-front
+          path: front/coverage/front/lcov.info
+          if-no-files-found: error
+          retention-days: 1
+
+  analyze:
+    name: Analyze
+    needs: [back, front]
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      id-token: write # short-lived Sonar login, so no token is stored in the GitHub secrets
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -32,26 +90,24 @@ jobs:
           java-version: 25
           cache: maven
 
+      # Sonar reads the Angular types from node_modules.
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 26
           cache: npm
           cache-dependency-path: front/package-lock.json
 
-      # Sonar reads the Angular types from node_modules.
       - run: npm ci --ignore-scripts --no-audit --no-fund
         working-directory: front
 
-      # A failing test stops the job. The reports tell Sonar which lines the tests run.
-      - name: Test the back
-        run: ./back/mvnw -B -f pom.xml -Pcoverage test
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: sonar-back
 
-      # The report's paths start at front/, Sonar's at the repository root.
-      - name: Test the front
-        run: |
-          npm test -- --watch=false --coverage --coverage-reporters=lcovonly
-          sed -i 's|^SF:|SF:front/|' coverage/front/lcov.info
-        working-directory: front
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: sonar-front
+          path: front/coverage/front
 
       - uses: SonarSource/sonarqube-auth-action@b372e2c2930aadfcc4f4399446da1e12772709ad # v1.2.0
 
