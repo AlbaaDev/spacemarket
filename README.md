@@ -26,8 +26,6 @@ SpaceMarket is a CRM project using **Angular 22**, **Java 25 Spring Boot 4.1**, 
     
     password : 12345678
 
-![alt text](preview.png)
-
 ## Running against your own database
 
 Without `TestBackApplication`, the backend uses the `dev` profile: a local PostgreSQL database named `spacemarket` (see `back/src/main/resources/application-dev.properties`). Its data is kept between runs, and the demo data is not loaded.
@@ -35,10 +33,6 @@ Without `TestBackApplication`, the backend uses the `dev` profile: a local Postg
 ## Seeing errors while developing (Spotlight)
 
 Run `npm run spotlight` in `front/`, then open http://localhost:8969. Errors from the backend (`dev` profile) and from the frontend (`npm start`) show up there. Everything stays on your machine: nothing is sent to Sentry's servers.
-
-## Errors in production (Sentry)
-
-Errors go to the `spacemarket-front` and `spacemarket-back` projects of the `aa-o3e` Sentry organization. The frontend reads its DSN from `front/src/environments/environment.prod.ts`; the backend reads the `SENTRY_DSN` environment variable of the Azure Web App and sends nothing without it. Cookies, IP addresses, request contents and console details are not sent.
 
 ## Tests
 
