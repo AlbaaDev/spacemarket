@@ -53,4 +53,4 @@ jobs:
           -Dsonar.organization=albaadev
           -Dsonar.projectKey=AlbaaDev_spacemarket
           -Dsonar.maven.scanAll=true
-          "-Dsonar.exclusions=**/*.spec.ts,front/e2e/**,src/**,.agents/**,.claude/**,.codex/**,.cursor/**,.roo/**,.impeccable/**"
+          "-Dsonar.exclusions=**/*.spec.ts,front/e2e/**,**/archetype-resources/**,.agents/**,.claude/**,.codex/**,.cursor/**,.roo/**,.impeccable/**"
